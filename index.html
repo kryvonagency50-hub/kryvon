@@ -385,17 +385,21 @@ KRYVON
 <h2>Cuéntanos qué necesitas.</h2>
 <p class="lead">Describe tu proyecto y te responderemos para acordar los siguientes pasos.</p>
 </div>
-<form id="form" novalidate>
-<label>Nombre<input name="nombre" autocomplete="name" required></label>
-<label>Correo electrónico<input name="correo" type="email" autocomplete="email" required></label>
+<form id="form" action="https://formsubmit.co/kryvon.agency50@gmail.com" method="POST" accept-charset="UTF-8">
+<label>Nombre<input name="Nombre" autocomplete="name" required></label>
+<label>Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
 <label>Servicio de interés
-<select name="servicio"><option>Diseño de logotipo</option><option>Identidad visual básica</option><option>10 publicaciones para redes sociales</option><option>Video publicitario con IA</option><option>Landing page</option><option>Página web empresarial</option><option>Gestión básica de redes sociales</option><option>Campaña publicitaria</option><option>Automatización sencilla</option><option>Paquete STARTER</option><option>Paquete GROWTH</option><option>Paquete PREMIUM</option><option>Otro</option></select></label>
-<label>Modalidad<select name="modalidad"><option>Proyecto individual</option><option>Plan mensual</option><option>Aún no lo sé</option></select></label>
-<label>Mensaje<textarea name="mensaje" required></textarea></label>
+<select name="Servicio"><option>Diseño de logotipo</option><option>Identidad visual básica</option><option>10 publicaciones para redes sociales</option><option>Video publicitario con IA</option><option>Landing page</option><option>Página web empresarial</option><option>Gestión básica de redes sociales</option><option>Campaña publicitaria</option><option>Automatización sencilla</option><option>Paquete STARTER</option><option>Paquete GROWTH</option><option>Paquete PREMIUM</option><option>Otro</option></select></label>
+<label>Modalidad
+<select name="Modalidad"><option>Proyecto individual</option><option>Plan mensual</option><option>Aún no lo sé</option></select></label>
+<label>Mensaje<textarea name="Mensaje" required></textarea></label>
+<input type="hidden" name="_subject" value="Nueva consulta de KRYVON">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_next" id="next" value="">
 <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button class="btn" type="submit" id="send">Enviar mensaje</button>
-<p class="msg" id="msg" role="status" aria-live="polite"></p>
-<a class="alt" id="alt" href="#" hidden>Abrir en mi programa de correo</a>
+<p class="msg ok" id="msg" role="status" aria-live="polite"></p>
 </form>
 </div>
 </section>
@@ -406,12 +410,7 @@ KRYVON
 </footer>
 
 <script>
-// ============================ CONFIGURACIÓN ============================
-// >>> PON AQUÍ TU CORREO REAL (es la ÚNICA variable que debes cambiar) <<<
-const EMAIL = "kryvon.agency50@gmail.com";
-// =======================================================================
 const SITE = {locale:"es-MX", currency:"MXN"}; // Para otro mercado: cambia estos valores y traduce los textos.
-const EMAIL_OK = /^\S+@\S+\.\S+$/.test(EMAIL) && !/PON_AQUI|@ejemplo\.com|tudominio/i.test(EMAIL);
 
 const header = document.querySelector("header");
 const onScroll = () => header.classList.toggle("solid", scrollY > 24);
@@ -453,28 +452,10 @@ document.querySelectorAll("[data-price]").forEach(el => el.textContent = el.data
 const tb = [...document.querySelectorAll(".tabs button")], cs = [...document.querySelectorAll(".case")];
 tb.forEach((b, i) => b.addEventListener("click", () => tb.forEach((x, j) => { x.setAttribute("aria-selected", i === j); cs[j].classList.toggle("on", i === j); })));
 // Botones de contratación: preseleccionan servicio y modalidad
-document.querySelectorAll("[data-svc],[data-mod]").forEach(b => b.addEventListener("click", () => { const f = document.getElementById("form"); if (b.dataset.svc) f.servicio.value = b.dataset.svc; if (b.dataset.mod) f.modalidad.value = b.dataset.mod; }));
-// Formulario: envía por correo con FormSubmit (gratuito, sin cuenta) usando EMAIL
-const form = document.getElementById("form"), msg = document.getElementById("msg"), alt = document.getElementById("alt"), send = document.getElementById("send");
-const say = (t, c = "") => { msg.textContent = t; msg.className = "msg " + c; };
-form.addEventListener("submit", async e => {
-  e.preventDefault(); alt.hidden = true;
-  const d = new FormData(form), nombre = (d.get("nombre") || "").trim(), correo = (d.get("correo") || "").trim(), texto = (d.get("mensaje") || "").trim(), serv = d.get("servicio"), mod = d.get("modalidad");
-  if (d.get("_honey")) return;
-  if (!nombre || !/^\S+@\S+\.\S+$/.test(correo) || !texto) return say("Completa tu nombre, un correo válido y tu mensaje.", "err");
-  if (!EMAIL_OK) return say("El formulario aún no tiene correo de destino. Edita la variable EMAIL en el código.", "err");
-  send.disabled = true; say("Enviando…");
-  try {
-    const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(EMAIL), {method:"POST", headers:{"Content-Type":"application/json", "Accept":"application/json"},
-      body:JSON.stringify({name:nombre, email:correo, _replyto:correo, servicio:serv, modalidad:mod, message:texto, _subject:"Consulta web KRYVON: " + serv, _template:"table", _captcha:"false"})});
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || String(j.success) !== "true") throw new Error(j.message || "Error");
-    say("Mensaje enviado. Te responderemos por correo.", "ok"); form.reset();
-  } catch (err) {
-    say("No pudimos enviar el mensaje desde la página. Puedes enviarlo desde tu programa de correo.", "err");
-    alt.href = `mailto:${EMAIL}?subject=${encodeURIComponent("Consulta: " + serv)}&body=${encodeURIComponent(`Nombre: ${nombre}\nCorreo: ${correo}\nServicio: ${serv}\nModalidad: ${mod}\n\n${texto}`)}`; alt.hidden = false;
-  } finally { send.disabled = false; }
-});
+document.querySelectorAll("[data-svc],[data-mod]").forEach(b => b.addEventListener("click", () => { const f = document.getElementById("form"); if (b.dataset.svc) f.Servicio.value = b.dataset.svc; if (b.dataset.mod) f.Modalidad.value = b.dataset.mod; }));
+// Formulario: envío estándar HTML a FormSubmit (sin JavaScript que intercepte el envío)
+if (location.protocol.startsWith("http")) document.getElementById("next").value = location.origin + location.pathname + "?enviado=1#contacto";
+if (/[?&]enviado=1/.test(location.search)) document.getElementById("msg").textContent = "Gracias. Recibimos tu consulta y te responderemos por correo.";
 </script>
 </body>
 </html>
